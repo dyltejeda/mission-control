@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mission Control — Dylan Tejeda</title>
+<style>
+  :root {
+    --bg: #0f1117;
+    --card: #1a1d27;
+    --border: #2a2d3a;
+    --text: #e4e4e7;
+    --muted: #8b8d97;
+    --accent: #3b82f6;
+    --green: #22c55e;
+    --yellow: #eab308;
+    --red: #ef4444;
+    --orange: #f97316;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+    padding: 2rem;
+    max-width: 1400px;
+    margin: 0 auto;
+  }
+
+  header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 2rem;
+    padding-bottom: 1.5rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  header h1 {
+    font-size: 1.75rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+
+  header h1 span { color: var(--accent); }
+
+  .timestamp {
+    color: var(--muted);
+    font-size: 0.85rem;
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+    gap: 1.5rem;
+  }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1.5rem;
+  }
+
+  .card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1rem;
+  }
+
+  .card-header h2 {
+    font-size: 1rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--muted);
+  }
+
+  .badge {
+    font-size: 0.7rem;
+    font-weight: 600;
+    padding: 0.2rem 0.6rem;
+    border-radius: 999px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+
+  .badge-green { background: rgba(34,197,94,0.15); color: var(--green); }
+  .badge-yellow { background: rgba(234,179,8,0.15); color: var(--yellow); }
+  .badge-red { background: rgba(239,68,68,0.15); color: var(--red); }
+  .badge-blue { background: rgba(59,130,246,0.15); color: var(--accent); }
+  .badge-orange { background: rgba(249,115,22,0.15); color: var(--orange); }
+
+  .priority-list { list-style: none; }
+
+  .priority-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+    padding: 0.75rem 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .priority-item:last-child { border-bottom: none; }
+
+  .priority-num {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--accent);
+    line-height: 1;
+    min-width: 1.5rem;
+  }
+
+  .priority-content h3 {
+    font-size: 0.95rem;
+    font-weight: 600;
+    margin-bottom: 0.15rem;
+  }
+
+  .priority-content p {
+    font-size: 0.85rem;
+    color: var(--muted);
+  }
+
+  .agent-row {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 0.75rem 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .agent-row:last-child { border-bottom: none; }
+
+  .agent-avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.1rem;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+
+  .agent-info { flex: 1; }
+
+  .agent-info h3 {
+    font-size: 0.95rem;
+    font-weight: 600;
+  }
+
+  .agent-info p {
+    font-size: 0.8rem;
+    color: var(--muted);
+  }
+
+  .pipeline-item, .idea-item, .approval-item {
+    padding: 0.75rem 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .pipeline-item:last-child, .idea-item:last-child, .approval-item:last-child {
+    border-bottom: none;
+  }
+
+  .pipeline-item h3, .idea-item h3, .approval-item h3 {
+    font-size: 0.95rem;
+    font-weight: 600;
+    margin-bottom: 0.2rem;
+  }
+
+  .pipeline-item p, .idea-item p, .approval-item p {
+    font-size: 0.8rem;
+    color: var(--muted);
+  }
+
+  .pipeline-meta, .idea-meta {
+    display: flex;
+    gap: 0.75rem;
+    margin-top: 0.4rem;
+    flex-wrap: wrap;
+  }
+
+  .meta-tag {
+    font-size: 0.7rem;
+    color: var(--muted);
+    background: rgba(255,255,255,0.05);
+    padding: 0.15rem 0.5rem;
+    border-radius: 4px;
+  }
+
+  .empty-state {
+    text-align: center;
+    padding: 2rem 1rem;
+    color: var(--muted);
+    font-size: 0.9rem;
+  }
+
+  .empty-state .icon {
+    font-size: 1.5rem;
+    margin-bottom: 0.5rem;
+  }
+
+  .full-width {
+    grid-column: 1 / -1;
+  }
+
+  .stats-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .stat-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 1rem 1.25rem;
+    text-align: center;
+  }
+
+  .stat-card .num {
+    font-size: 2rem;
+    font-weight: 700;
+    line-height: 1;
+  }
+
+  .stat-card .label {
+    font-size: 0.75rem;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-top: 0.35rem;
+  }
+
+  .num-blue { color: var(--accent); }
+  .num-green { color: var(--green); }
+  .num-yellow { color: var(--yellow); }
+  .num-orange { color: var(--orange); }
+
+  @media (max-width: 600px) {
+    body { padding: 1rem; }
+    .grid { grid-template-columns: 1fr; }
+    .stats-row { grid-template-columns: repeat(2, 1fr); }
+    header { flex-direction: column; align-items: flex-start; gap: 0.5rem; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>🫡 <span>Mission Control</span></h1>
+  <div class="timestamp" id="last-updated">Last updated: loading...</div>
+</header>
+<script>
+  document.getElementById('last-updated').textContent =
+    'Last updated: ' + new Date().toLocaleString('en-US', {
+      timeZone: 'America/New_York',
+      month: 'long', day: 'numeric', year: 'numeric',
+      hour: 'numeric', minute: '2-digit', hour12: true, timeZoneName: 'short'
+    });
+</script>
+
+<!-- Quick Stats -->
+<div class="stats-row">
+  <div class="stat-card">
+    <div class="num num-blue">3</div>
+    <div class="label">Active Priorities</div>
+  </div>
+  <div class="stat-card">
+    <div class="num num-green">1 / 4</div>
+    <div class="label">Agents Online</div>
+  </div>
+  <div class="stat-card">
+    <div class="num num-yellow">0</div>
+    <div class="label">Pending Approvals</div>
+  </div>
+  <div class="stat-card">
+    <div class="num num-orange">0</div>
+    <div class="label">Active Prospects</div>
+  </div>
+</div>
+
+<div class="grid">
+
+  <!-- PRIORITIES -->
+  <div class="card">
+    <div class="card-header">
+      <h2>📌 Priorities</h2>
+    </div>
+    <ul class="priority-list">
+      <li class="priority-item">
+        <span class="priority-num">1</span>
+        <div class="priority-content">
+          <h3>Business Idea Research</h3>
+          <p>Generating and evaluating new business ideas. Darwin supports with research and analysis.</p>
+        </div>
+      </li>
+      <li class="priority-item">
+        <span class="priority-num">2</span>
+        <div class="priority-content">
+          <h3>Business Acquisition Research</h3>
+          <p>Hunting for businesses to buy or invest in across South Florida. Darwin researches, Sinatra handles outreach.</p>
+        </div>
+      </li>
+      <li class="priority-item">
+        <span class="priority-num">3</span>
+        <div class="priority-content">
+          <h3>Sleep Apnea Medical Device</h3>
+          <p>Investment in device piloting through Cardinal Health. Cardinal agent manages doctor and distributor outreach.</p>
+        </div>
+      </li>
+    </ul>
+  </div>
+
+  <!-- AGENT STATUS -->
+  <div class="card">
+    <div class="card-header">
+      <h2>🤖 Agent Status</h2>
+    </div>
+
+    <div class="agent-row">
+      <div class="agent-avatar" style="background: rgba(59,130,246,0.15); color: var(--accent);">J</div>
+      <div class="agent-info">
+        <h3>Joe <span style="font-weight:400; color: var(--muted);">— Chief of Staff</span></h3>
+        <p>Task management, strategy, agent coordination</p>
+      </div>
+      <span class="badge badge-green">Online</span>
+    </div>
+
+    <div class="agent-row">
+      <div class="agent-avatar" style="background: rgba(34,197,94,0.15); color: var(--green);">D</div>
+      <div class="agent-info">
+        <h3>Darwin <span style="font-weight:400; color: var(--muted);">— Research & Ideas</span></h3>
+        <p>Will research business listings, market opportunities, and evaluate deal flow across South Florida.</p>
+      </div>
+      <span class="badge badge-orange">Awaiting Profile</span>
+    </div>
+
+    <div class="agent-row">
+      <div class="agent-avatar" style="background: rgba(249,115,22,0.15); color: var(--orange);">S</div>
+      <div class="agent-info">
+        <h3>Sinatra <span style="font-weight:400; color: var(--muted);">— Outreach</span></h3>
+        <p>Will send cold emails to business owners and prospects via Outlook. Dylan approves all sends.</p>
+      </div>
+      <span class="badge badge-orange">Awaiting Profile</span>
+    </div>
+
+    <div class="agent-row">
+      <div class="agent-avatar" style="background: rgba(239,68,68,0.15); color: var(--red);">C</div>
+      <div class="agent-info">
+        <h3>Cardinal <span style="font-weight:400; color: var(--muted);">— Medical Device</span></h3>
+        <p>Will run outreach to doctors and distributors for the sleep apnea device through Cardinal Health's network.</p>
+      </div>
+      <span class="badge badge-orange">Awaiting Profile</span>
+    </div>
+  </div>
+
+  <!-- OUTREACH PIPELINE -->
+  <div class="card">
+    <div class="card-header">
+      <h2>📧 Outreach Pipeline</h2>
+      <span class="badge badge-blue">0 Active</span>
+    </div>
+    <div class="empty-state">
+      <div class="icon">📭</div>
+      No active outreach campaigns yet.<br>
+      Sinatra and Cardinal will populate this once deployed.
+    </div>
+  </div>
+
+  <!-- BUSINESS IDEAS -->
+  <div class="card">
+    <div class="card-header">
+      <h2>💡 Business Ideas Tracker</h2>
+      <span class="badge badge-blue">3 Tracked</span>
+    </div>
+
+    <div class="idea-item">
+      <h3>NP-Led Clinic or Med Spa</h3>
+      <p>Leverage Elena's NP credentials to open an independent practice or med spa in South Florida. NPs can practice independently in FL. High-margin, recurring revenue.</p>
+      <div class="idea-meta">
+        <span class="meta-tag">🏥 Medical</span>
+        <span class="meta-tag">📍 South Florida</span>
+        <span class="meta-tag">💡 Elena's expertise</span>
+      </div>
+    </div>
+
+    <div class="idea-item">
+      <h3>Sleep Apnea Direct-to-Patient Channel</h3>
+      <p>Build a patient acquisition funnel around the existing sleep apnea device investment. Partner with sleep clinics, ENTs, and primary care. You already have the product and the distribution relationship with Cardinal Health.</p>
+      <div class="idea-meta">
+        <span class="meta-tag">🏥 Medical</span>
+        <span class="meta-tag">📦 Existing investment</span>
+        <span class="meta-tag">📈 Vertical expansion</span>
+      </div>
+    </div>
+
+    <div class="idea-item">
+      <h3>AI-Powered Business Brokerage / Deal Sourcing</h3>
+      <p>Use your AI agent infrastructure to source, evaluate, and broker small business acquisitions in South Florida. You're already building the tooling — productize the process for other buyers.</p>
+      <div class="idea-meta">
+        <span class="meta-tag">🤖 AI-native</span>
+        <span class="meta-tag">📍 South Florida</span>
+        <span class="meta-tag">💰 Finance background</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- BUSINESS OPPORTUNITIES -->
+  <div class="card">
+    <div class="card-header">
+      <h2>🎯 Business Opportunities Queue</h2>
+      <span class="badge badge-blue">0 In Queue</span>
+    </div>
+    <div class="empty-state">
+      <div class="icon">🔍</div>
+      No opportunities queued yet.<br>
+      Darwin will surface acquisition targets and listings here.
+    </div>
+  </div>
+
+  <!-- PENDING APPROVALS -->
+  <div class="card">
+    <div class="card-header">
+      <h2>⏳ Pending Your Approval</h2>
+      <span class="badge badge-green">All Clear</span>
+    </div>
+    <div class="empty-state">
+      <div class="icon">✅</div>
+      Nothing waiting on you right now.<br>
+      Email drafts, outreach decisions, and agent actions will queue here.
+    </div>
+  </div>
+
+</div>
+
+<div style="text-align: center; color: var(--muted); font-size: 0.75rem; margin-top: 2rem; padding-top: 1rem; border-top: 1px solid var(--border);">
+  Mission Control · Managed by Joe 🫡 · Updated by OpenClaw
+</div>
+
+</body>
+</html>
